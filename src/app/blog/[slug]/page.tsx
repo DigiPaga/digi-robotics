@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import { existsSync } from "fs";
+import path from "path";
 import { ArrowLeft } from "lucide-react";
 import { MarkdownArticle } from "@/components/blog/MarkdownArticle";
 import { Footer } from "@/components/landing/Footer";
@@ -64,6 +67,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = await getBlogPost(slug);
   if (!post) notFound();
 
+  // Only render a cover image when the post declares one AND the file exists in
+  // public/. Posts without a cover image file keep their current header unchanged.
+  const hasCoverImage = Boolean(
+    post.coverImage && existsSync(path.join(process.cwd(), "public", post.coverImage)),
+  );
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -105,41 +114,66 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             >
               <ArrowLeft size={14} aria-hidden="true" /> Back to field notes
             </Link>
-            <div className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em]">
-              <span className="text-[var(--primary)]">{post.category}</span>
-              <span aria-hidden="true" className="text-white/25">
-                /
-              </span>
-              <time
-                dateTime={post.publishedAt}
-                className="text-[var(--muted-foreground)]"
-              >
-                {humanDate(post.publishedAt)}
-              </time>
-              <span aria-hidden="true" className="text-white/25">
-                /
-              </span>
-              <span className="text-[var(--muted-foreground)]">
-                {post.readingTime}
-              </span>
-            </div>
-            <h1 className="mt-6 max-w-5xl font-display text-3xl md:text-4xl font-bold leading-tight tracking-[-0.03em] text-white">
-              {post.title}
-            </h1>
-            <p className="mt-8 max-w-3xl text-xl leading-9 text-[var(--muted-foreground)] sm:text-2xl">
-              {post.excerpt}
-            </p>
-            <div className="mt-10 flex items-center gap-3 text-[14px]">
-              <span className="grid size-10 place-items-center rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/10 font-heading text-[var(--primary)]">
-                DR
-              </span>
-              <div>
-                <p className="font-semibold">{post.author}</p>
-                {post.updatedAt ? (
-                  <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
-                    Updated {humanDate(post.updatedAt)}
-                  </p>
-                ) : null}
+            <div className="mt-14 grid w-full gap-6 lg:grid-cols-[1fr_40%] lg:gap-8 items-start">
+              <div className="lg:col-start-1 lg:row-start-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+                  <span className="text-[var(--primary)]">{post.category}</span>
+                  <span aria-hidden="true" className="text-white/25">
+                    /
+                  </span>
+                  <time
+                    dateTime={post.publishedAt}
+                    className="text-[var(--muted-foreground)]"
+                  >
+                    {humanDate(post.publishedAt)}
+                  </time>
+                  <span aria-hidden="true" className="text-white/25">
+                    /
+                  </span>
+                  <span className="text-[var(--muted-foreground)]">
+                    {post.readingTime}
+                  </span>
+                </div>
+              </div>
+              {hasCoverImage && (
+                <div className="lg:col-start-2 lg:row-start-1 lg:row-span-4 self-start">
+                  <div className="relative w-full aspect-[16/9] rounded-2xl border border-white/10 overflow-hidden">
+                    <Image
+                      src={post.coverImage!}
+                      alt={post.title}
+                      width={1200}
+                      height={675}
+                      sizes="(max-width: 768px) 100vw, 42vw"
+                      priority
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              )}
+              <div className="lg:col-start-1 lg:row-start-2">
+                <h1 className="mt-6 max-w-5xl font-display text-3xl md:text-4xl font-bold leading-tight tracking-[-0.03em] text-white">
+                  {post.title}
+                </h1>
+              </div>
+              <div className="lg:col-start-1 lg:row-start-3">
+                <p className="mt-8 max-w-3xl text-xl leading-9 text-[var(--muted-foreground)] sm:text-2xl">
+                  {post.excerpt}
+                </p>
+              </div>
+              <div className="lg:col-start-1 lg:row-start-4 mt-10">
+                <div className="flex items-center gap-3 text-[14px]">
+                  <span className="grid size-10 place-items-center rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/10 font-heading text-[var(--primary)]">
+                    DR
+                  </span>
+                  <div>
+                    <p className="font-semibold">{post.author}</p>
+                    {post.updatedAt ? (
+                      <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">
+                        Updated {humanDate(post.updatedAt)}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
