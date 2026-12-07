@@ -7,6 +7,7 @@ publishedAt: "2026-09-17"
 updatedAt: "2026-09-21"
 author: "DigiRobotics Research"
 readingTime: "5 min read"
+coverImage: "/images/blog/tokenized-robotics-data-licensing-cover.jpg"
 ---
 
 First-person robotics recordings can be represented through ERC-721 or ERC-1155 assets for provenance, access, or licensing. That representation can make rights easier to reference and transfer, but it does not create business value by itself.

@@ -6,6 +6,7 @@ category: "x402"
 publishedAt: "2026-09-24"
 author: "DigiRobotics Protocol Lab"
 readingTime: "7 min read"
+coverImage: "/images/blog/http-402-agentic-data-commerce-cover.jpg"
 ---
 
 Most online checkout flows assume a person is present to read a page, compare a price, and click a button. An autonomous buyer needs a different interface: explicit terms that software can inspect before it decides whether to continue.

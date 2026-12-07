@@ -7,6 +7,7 @@ publishedAt: "2026-09-30"
 author: "DigiRobotics Research"
 readingTime: "6 min read"
 featured: true
+coverImage: "/images/blog/first-person-video-robot-learning-cover.jpg"
 ---
 
 Most video on the internet shows an action from the outside. A robot learning to perform that action faces a different view: hands enter from below, tools hide the work surface, and the important object may leave the frame entirely.

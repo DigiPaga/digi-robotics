@@ -6,6 +6,7 @@ category: "Stablecoins"
 publishedAt: "2026-09-10"
 author: "DigiRobotics Protocol Lab"
 readingTime: "4 min read"
+coverImage: "/images/blog/usdg-testnet-product-language-cover.jpg"
 ---
 
 Stablecoin language carries technical and financial meaning. In a testnet product, a short label can accidentally imply that a mock asset is redeemable, production-issued, or equivalent to the real-world token it represents.
