@@ -17,10 +17,13 @@ export default defineConfig({
       "server-only": path.resolve(dirname, "node_modules/next/dist/compiled/server-only/empty.js"),
     },
   },
+  // Resolve everything from web/, even when vitest is started elsewhere: the
+  // repo root has stray copies of this config and its setup file.
+  root: dirname,
   test: {
     environment: "jsdom",
     globals: true,
-    setupFiles: ["./vitest.setup.ts"],
+    setupFiles: [path.resolve(dirname, "vitest.setup.ts")],
     css: false,
     include: ["src/**/*.test.{ts,tsx}"],
     // Set globally (before any test module loads) so CheckoutFlow.tsx -> lib/thirdweb.ts's
