@@ -17,7 +17,7 @@ The capture-gear checkout and autonomous agent demo are separate payment rails. 
 
 `x402-server/.env.example` still defaults to the earlier `REAL_X402_TEST_ASSET` mode (Base Sepolia test USDC through the public x402.org facilitator), which remains available for local runs.
 
-Set `NEXT_PUBLIC_X402_BACKEND_URL` in `web/.env.local`. It is the only agent-demo frontend variable. See `x402-server/docs/AGENT_DEMO_RUNBOOK.md` for the compatibility audit, server configuration, funding, 402 proof, and settlement verification.
+Set `NEXT_PUBLIC_X402_BACKEND_URL` in `.env.local`. It is the only agent-demo frontend variable. See `x402-server/docs/AGENT_DEMO_RUNBOOK.md` for the compatibility audit, server configuration, funding, 402 proof, and settlement verification.
 
 ## Deployed demo contract
 
@@ -30,13 +30,13 @@ Set `NEXT_PUBLIC_X402_BACKEND_URL` in `web/.env.local`. It is the only agent-dem
 | Deployment transaction | [`0x9396115a76fdc62f77c2a07fdf52926072bd0a1fa2b3f482f684ab3c8749d1f0`](https://sepolia.arbiscan.io/tx/0x9396115a76fdc62f77c2a07fdf52926072bd0a1fa2b3f482f684ab3c8749d1f0) |
 | Store wallet | [`0xB282276c54c6Cc9912A37c538fdD60a98a4EF5f1`](https://sepolia.arbiscan.io/address/0xB282276c54c6Cc9912A37c538fdD60a98a4EF5f1) |
 
-This is the first MockUSDG, a plain ERC-20 without EIP-3009. Checkout falls back to it when neither `NEXT_PUBLIC_MOCK_USDG_ADDRESS_ARBITRUM_SEPOLIA` nor `NEXT_PUBLIC_MOCK_USDG_ADDRESS` is set at build time (`web/src/lib/stablecoinConfig.ts`). The x402 rail uses a second MockUSDG with EIP-3009 at `0xBbB4155d20D739faABC3af41A3344FAEfD76dDD4`.
+This is the first MockUSDG, a plain ERC-20 without EIP-3009. Checkout falls back to it when neither `NEXT_PUBLIC_MOCK_USDG_ADDRESS_ARBITRUM_SEPOLIA` nor `NEXT_PUBLIC_MOCK_USDG_ADDRESS` is set at build time (`src/lib/stablecoinConfig.ts`). The x402 rail uses a second MockUSDG with EIP-3009 at `0xBbB4155d20D739faABC3af41A3344FAEfD76dDD4`.
 
 The store address is the checksum-valid address historically committed as both `DEPLOYER_ADDRESS` and `PAYMENT_RECIPIENT`. The token is a demo asset with a repeatable public faucet; it has no monetary value.
 
 ## Frontend configuration
 
-Copy `web/.env.example` to `web/.env.local` and set the following values:
+Copy `.env.example` to `.env.local` and set the following values:
 
 | Variable | Value or purpose |
 | :--- | :--- |
@@ -113,7 +113,7 @@ npm run dev
 
 ## Demo boundaries
 
-- `web/data/orders.json` is intentionally lightweight, single-instance storage for local runs; the Cloudflare deployment stores orders in the D1 database bound as `ORDERS_DB` (`web/wrangler.jsonc`). Serverless or horizontally scaled production deployment needs durable storage and coordinated writes.
+- `data/orders.json` is intentionally lightweight, single-instance storage for local runs; the Cloudflare deployment stores orders in the D1 database bound as `ORDERS_DB` (`wrangler.jsonc`). Serverless or horizontally scaled production deployment needs durable storage and coordinated writes.
 - Shipping is simulated. No carrier, warehouse, drop-shipper, email service, admin panel, escrow, or refund workflow is connected.
 - The public faucet is intentionally repeatable and must never be presented as a real stablecoin.
 - Shipping data is stored unencrypted in the local JSON file for the demo. Use encrypted, access-controlled storage with a retention policy before collecting real personal data.

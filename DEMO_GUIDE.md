@@ -14,4 +14,4 @@
 5. Click "START NEW RUN" to watch the autonomous discovery and payment flow.
 
 ## 3. Database Verification
-Run `npx prisma studio` in the `web/` directory to view live User and Clip records in Neon PostgreSQL.
+Run `bunx prisma studio` at the repository root to view live User and Clip records in Neon PostgreSQL.

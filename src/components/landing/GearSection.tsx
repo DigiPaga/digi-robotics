@@ -16,7 +16,7 @@ type GearCard = {
   status: string;
 };
 
-// Images are served from web/public/gear/ and rendered in a fixed-height,
+// Images are served from public/gear/ and rendered in a fixed-height,
 // object-cover container so any source aspect ratio crops cleanly without distortion.
 const gear: GearCard[] = [
   {

@@ -14,7 +14,7 @@ permissions:
 jobs:
   web:
     # The deployed app is the repo root (src/, content/, wrangler.jsonc, open-next.config.ts).
-    # web/ is a stale copy and x402-server/ has its own job below: neither is checked here.
+    # x402-server/ has its own job below: it is not checked here.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
