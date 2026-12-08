@@ -525,9 +525,9 @@ digi-robotics/
 ├── public/
 │   └── pitch-deck/
 ├── src/
-    ├── app/
-    │   └── agent-demo/
-    ├── components/
+│   ├── app/
+│   │   └── agent-demo/
+│   ├── components/
     └── lib/
 ├── x402-server/                     # Express backend and agent runtime
 │   ├── docs/
