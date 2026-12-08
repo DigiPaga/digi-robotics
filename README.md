@@ -522,13 +522,13 @@ digi-robotics/
 │   ├── script/
 │   └── test/
 ├── docs/                            # Project documentation
-│   ├── public/
-│   │   └── pitch-deck/
-│   └── src/
-│       ├── app/
-│       │   └── agent-demo/
-│       ├── components/
-│       └── lib/
+├── public/
+│   └── pitch-deck/
+├── src/
+    ├── app/
+    │   └── agent-demo/
+    ├── components/
+    └── lib/
 ├── x402-server/                     # Express backend and agent runtime
 │   ├── docs/
 │   │   └── AGENT_DEMO_RUNBOOK.md
