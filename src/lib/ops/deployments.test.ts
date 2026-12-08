@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { OPS_CHAINS } from "./chains";
 import { OPS_DEPLOYMENTS, OPS_SETTLER } from "./deployments";
 
-const contractsDir = path.resolve(__dirname, "../../../../contracts");
+const contractsDir = path.resolve(__dirname, "../../../contracts");
 
 function readJson<T>(relative: string): T {
   return JSON.parse(readFileSync(path.join(contractsDir, relative), "utf8"));

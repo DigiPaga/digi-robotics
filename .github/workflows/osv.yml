@@ -1,0 +1,47 @@
+# Known-vulnerability scan of bun.lock with OSV (osv.dev). It catches advisories
+# that `bun audit` misses (Next.js ones, for example). Runs on every PR, on
+# main, and weekly, because new advisories appear against versions we already
+# ship. The binary is pinned by version and SHA-256 (no third-party action).
+name: osv
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * 1' # Mondays 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: osv-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OSV_SCANNER_VERSION: '2.7.1'
+  OSV_SCANNER_SHA256: 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8' # osv-scanner_linux_amd64
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install osv-scanner
+        run: |
+          curl -fsSL -o osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_SHA256}  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+
+      # No ignore list from the PR: accepted advisories need an owner OK and
+      # live in this workflow, not in a repo file the PR could edit.
+      - name: Scan bun.lock
+        run: |
+          find . -path ./.git -prune -o -name 'osv-scanner.toml' -print -exec rm -f {} +
+          ./osv-scanner scan source --lockfile bun.lock

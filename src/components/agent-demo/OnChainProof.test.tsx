@@ -9,10 +9,10 @@ import {
 } from "@/lib/network-utils";
 import { OnChainProof } from "./OnChainProof";
 
-// Repo root is four levels up from this file: agent-demo -> components -> src -> web -> root.
+// Repo root is three levels up from this file: agent-demo -> components -> src -> root.
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../../..",
+  "../../..",
 );
 
 interface DeploymentRecord {

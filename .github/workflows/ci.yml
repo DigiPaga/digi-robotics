@@ -13,39 +13,43 @@ permissions:
 
 jobs:
   web:
-    runs-on: ubuntu-latest
+    # The deployed app is the repo root (src/, content/, wrangler.jsonc, open-next.config.ts).
+    # web/ is a stale copy and x402-server/ has its own job below: neither is checked here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5' # keep equal to packageManager in package.json
+      # Next.js and the OpenNext adapter run on Node; Bun is the package manager only.
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: web/package-lock.json
       - name: Install dependencies
-        run: cd web && npm ci
+        run: bun install --frozen-lockfile
       - name: Lint
-        run: cd web && npm run lint
+        run: bun run lint
+      - name: Typecheck
+        run: bunx tsc --noEmit
       - name: Test
-        run: cd web && npm run test --if-present
+        run: bun run test
       - name: Build deploy artifact
-        # This is `npm run deploy` (web/package.json) minus the final `opennextjs-cloudflare
-        # deploy`, so CI actually builds what gets shipped instead of the plain `next build` that a
-        # broken OpenNext adapter config could pass right through. It does not call any Cloudflare
-        # API and needs no account credentials.
-        #
-        # This intentionally replaces the old separate `next build` step instead of running both:
-        # `opennextjs-cloudflare build` invokes `next build --webpack` itself as its first phase (same
-        # command, same flags), so running a plain `npm run build` first would just pay for that
-        # compile twice for no extra coverage.
+        # This is `bun run deploy` (package.json) minus the final `opennextjs-cloudflare deploy`,
+        # so CI builds what gets shipped instead of the plain `next build` that a broken OpenNext
+        # adapter config could pass right through. It does not call any Cloudflare API and needs no
+        # account credentials. `opennextjs-cloudflare build` runs `next build --webpack` itself as
+        # its first phase, so there is no separate `next build` step.
         env:
           # Non-secret placeholder so the deploy-env guard and the build have a valid https URL to
           # inline. Scoped to this step so tests keep their own defaults. Nothing calls this URL.
           NEXT_PUBLIC_X402_BACKEND_URL: https://x402.ci-build.invalid
         run: |
-          cd web
           node scripts/check-deploy-env.mjs
-          npx opennextjs-cloudflare build
+          bunx opennextjs-cloudflare build
 
   contracts:
     runs-on: ubuntu-latest
