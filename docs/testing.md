@@ -31,7 +31,7 @@ bun run lint
 bun run test
 bunx opennextjs-cloudflare build
 
-cd ../contracts
+cd contracts
 forge build
 forge test -vvv
 ```

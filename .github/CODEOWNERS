@@ -5,3 +5,5 @@
 /bun.lock            @ottodevs @ozkite
 /renovate.json       @ottodevs @ozkite
 /scripts/check-release-age.ts @ottodevs @ozkite
+/x402-server/package.json @ottodevs @ozkite
+/x402-server/package-lock.json @ottodevs @ozkite
