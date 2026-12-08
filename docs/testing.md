@@ -23,13 +23,15 @@ npm test
 npm run test:e2e
 npm run build
 
-cd ../web
-npx tsc --noEmit
-npm run lint
-npm test
-npm run build
+cd ..   # web app = repository root (Bun)
+bun install --frozen-lockfile
+bunx prisma generate
+bunx tsc --noEmit
+bun run lint
+bun run test
+bunx opennextjs-cloudflare build
 
-cd ../contracts
+cd contracts
 forge build
 forge test -vvv
 ```

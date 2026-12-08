@@ -1,0 +1,71 @@
+# Supply-chain checks: the lockfile is present and frozen, every version new in
+# bun.lock is at least 7 days old, and runtime dependencies carry no critical
+# advisory. It runs on every PR (no `paths:` filter) so it can be a required
+# check. The job takes about a minute, so there is no change-detection shortcut
+# (one that fails open would silently skip the checks).
+name: deps
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5' # keep equal to packageManager in package.json
+      - name: Lockfile present, no .npmrc
+        run: |
+          test -f bun.lock
+          npmrc="$(git ls-files -- '.npmrc' '**/.npmrc')"
+          if [ -n "$npmrc" ]; then echo "::error::.npmrc is not allowed: registries are set in bunfig.toml"; exit 1; fi
+          # One registry only: [install].registry is npm and there are no
+          # per-scope registries (bun audit skips scopes without an advisory
+          # endpoint). Parsed with Bun's own TOML parser, outside the checkout.
+          cd "$RUNNER_TEMP" && bun -e '
+            const cfg = Bun.TOML.parse(await Bun.file(process.env.GITHUB_WORKSPACE + "/bunfig.toml").text())
+            const install = cfg.install ?? {}
+            if (install.registry !== "https://registry.npmjs.org/" || install.scopes !== undefined || cfg.registry !== undefined) {
+              console.error("::error::bunfig.toml must set [install] registry = \"https://registry.npmjs.org/\" and no scopes")
+              process.exit(1)
+            }'
+      # bunfig's minimumReleaseAge only applies when Bun resolves; this checks
+      # every version new in this PR's bun.lock against npm (age and integrity).
+      - name: New versions are at least 7 days old
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git cat-file -e "${BASE_SHA}^{commit}"   # base must be present (fail closed)
+          if git cat-file -e "${BASE_SHA}:bun.lock" 2>/dev/null; then
+            git show "${BASE_SHA}:bun.lock" > "$RUNNER_TEMP/base.lock"
+          else
+            echo '{}' > "$RUNNER_TEMP/base.lock"
+          fi
+          # The checker as it is on the base branch (only the PR that introduces
+          # it runs its own), run outside the checkout so no PR bunfig is read.
+          checker="$RUNNER_TEMP/check-release-age.ts"
+          if git cat-file -e "${BASE_SHA}:scripts/check-release-age.ts" 2>/dev/null; then
+            git show "${BASE_SHA}:scripts/check-release-age.ts" > "$checker"
+          else
+            cp scripts/check-release-age.ts "$checker"
+          fi
+          cp bun.lock "$RUNNER_TEMP/head.lock"
+          cd "$RUNNER_TEMP" && bun "$checker" base.lock head.lock
+      - run: bun install --frozen-lockfile
+      - name: No critical advisories in runtime dependencies
+        run: bun audit --prod --audit-level=critical
+      - name: Full advisory report (not blocking)
+        run: bun audit --audit-level=high || true

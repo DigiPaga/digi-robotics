@@ -1,0 +1,97 @@
+# Scans PR commits for leaked secrets with the open-source gitleaks CLI
+# (MIT licensed, Go binary, verified by checksum below). We fetch the binary
+# ourselves instead of using gitleaks/gitleaks-action: that wrapper requires a
+# GITLEAKS_LICENSE for any org-owned repo (this one is DigiPaga/digi-robotics), and
+# we don't have one. Only the commits the PR introduces are scanned, not the
+# whole repo history.
+
+name: gitleaks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: '8.30.1'
+  GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' # gitleaks_8.30.1_linux_x64.tar.gz
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x gitleaks
+
+      # The PR must not shape the scan. Gitleaks runs with its built-in rules
+      # only: every config and ignore file is removed, and so is every
+      # .gitattributes (they can mark files binary and hide them from
+      # `git log -p`). Custom rules, if ever needed, go in this workflow.
+      - name: Neutralise repo-controlled scan settings
+        run: |
+          # Tracked attribute files also apply through the index; point Git at
+          # the empty tree for attributes so none apply to any scan below.
+          git config --local attr.tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+          find . -path ./.git -prune -o \( -name .gitattributes -o -name .gitleaks.toml -o -name .gitleaksignore \) -print -exec rm -f {} +
+          rm -f .git/info/attributes
+
+      - name: Refuse octopus merges
+        run: |
+          n=$(git rev-list --count --min-parents=3 "${BASE_SHA}..${HEAD_SHA}")
+          if [ "$n" -ne 0 ]; then
+            echo "::error::The PR contains a merge with three or more parents; the secret scan cannot inspect it. Rebase or merge one branch at a time."
+            exit 1
+          fi
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Scan PR commits
+        run: |
+          ./gitleaks detect --source . --redact --no-banner --ignore-gitleaks-allow \
+            --log-opts="--text ${BASE_SHA}..${HEAD_SHA}"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+      # `--text` above: binary-looking files are scanned too, not skipped.
+      # Commit patches skip merge commits. `remerge` shows only what a merge
+      # changed beyond the automatic merge (conflict resolutions and edits).
+      # Removed lines and file headers are dropped (removing a leaked key or a
+      # file must not fail); `gitleaks:allow` comments are ignored. Added
+      # and context lines stay, so multi-line rules (PEM keys) still match.
+      - name: Scan merge commits
+        shell: bash
+        run: |
+          git log -p --merges --diff-merges=remerge --text --no-ext-diff --no-textconv \
+            "${BASE_SHA}..${HEAD_SHA}" | { LC_ALL=C grep -av -E '^(-|diff --git |index |deleted file mode |old mode |new mode |similarity index |rename (from|to) |Binary files )' || true; } | ./gitleaks stdin --redact --no-banner --ignore-gitleaks-allow
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Scan the PR's net additions
+        shell: bash
+        run: |
+          mb=$(git merge-base "${BASE_SHA}" "${HEAD_SHA}")
+          git diff --text --no-ext-diff --no-textconv "$mb" "${HEAD_SHA}" \
+            | { LC_ALL=C grep -av -E '^(-|diff --git |index |deleted file mode |old mode |new mode |similarity index |rename (from|to) |Binary files )' || true; } | ./gitleaks stdin --redact --no-banner --ignore-gitleaks-allow
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

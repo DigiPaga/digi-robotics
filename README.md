@@ -480,12 +480,13 @@ A private operator console is served at `/ops`. It requires Google sign-in and a
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs four jobs on every push and pull request to `main`: `web`, `contracts`, `x402-server`, and `x402-e2e`, an end-to-end mUSDG x402 flow on a local Anvil chain. The same checks run locally:
 
 ```bash
-# web: lint, unit tests, production build
-cd web
-npm ci
-npm run lint
-npm test
-npm run build
+# web (repository root, Bun 1.4.5): lint, typecheck, unit tests, OpenNext build
+bun install --frozen-lockfile
+bunx prisma generate
+bun run lint
+bunx tsc --noEmit
+bun run test
+bunx opennextjs-cloudflare build
 ```
 
 ```bash

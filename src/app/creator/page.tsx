@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+type Clip = { id: string; status: string };
+
 export default function CreatorDashboard() {
-  const [clips, setClips] = useState([]);
+  const [clips, setClips] = useState<Clip[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function CreatorDashboard() {
             </a>
           </div>
         ) : (
-          clips.map((clip: any) => (
+          clips.map((clip) => (
             <div
               key={clip.id}
               className="border border-white/10 rounded-xl p-4 bg-[var(--surface)]"

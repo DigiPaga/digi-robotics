@@ -17,7 +17,7 @@ Copy `.env.example` to `.env` and fill in production secrets:
 
 ## Step 2: Database Migration
 Run Prisma migrations to set up the production schema:
-npx prisma migrate deploy
+bunx prisma migrate deploy
 
 ## Step 3: Build & Start Services
 docker-compose -f docker-compose.prod.yml up -d --build

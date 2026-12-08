@@ -17,6 +17,13 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     ".wrangler/**",
     "cloudflare-env.d.ts",
+    // Separate projects with their own tooling, and a stale copy of the app (web/): not part of
+    // the deployed root app, so root checks must not walk them.
+    "web/**",
+    "x402-server/**",
+    "contracts/**",
+    "lib/**",
+    "pitch-deck/**",
   ]),
 ]);
 

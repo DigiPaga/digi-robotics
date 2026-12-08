@@ -1,6 +1,3 @@
-// DigiRobotics Database Schema (Prisma)
-// Defines the data model for production deployment.
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,45 +7,62 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Agent {
-  id            String   @id @default(uuid())
-  address       String   @unique
-  agentType     String
-  trustScore    Int      @default(100)
-  metadataURI   String?
-  submissions   Submission[]
-  purchases     Purchase[]
-  createdAt     DateTime @default(now())
+model User {
+  wallet    String    @unique @db.VarChar(42)
+  role      String    @default("CREATOR")
+  createdAt DateTime  @default(now())
+  clips     Clip[]
+  payouts   Payout[]
 }
 
-model Submission {
-  id              String   @id @default(uuid())
-  uploaderAddress String
-  title           String
-  category        String
-  qualityScore    Int
-  ipfsCid         String
-  status          String   @default("pending")
-  priceUSDC       Float
-  uploader        Agent    @relation(fields: [uploaderAddress], references: [address])
-  createdAt       DateTime @default(now())
+model Campaign {
+  id            String    @id @default(cuid())
+  ownerWallet   String    @db.VarChar(42)
+  title         String
+  description   String
+  instructions  String
+  pricePerClip  BigInt
+  maxClips      Int
+  budget        BigInt
+  fundedTxHash  String?   @unique @db.VarChar(66)
+  status        String    @default("DRAFT")
+  createdAt     DateTime  @default(now())
+  clips         Clip[]
 }
 
-model Bounty {
-  id              String   @id @default(uuid())
-  requesterAddress String
-  title           String
-  requiredTags    String[]
-  bountyAmount    Float
-  status          String   @default("open")
-  createdAt       DateTime @default(now())
+model Clip {
+  id             String     @id @default(cuid())
+  creatorWallet  String     @db.VarChar(42)
+  campaignId     String?    
+  storageKey     String
+  mimeType       String
+  sizeBytes      BigInt
+  durationSec    Int?       
+  width          Int?       
+  height         Int?       
+  sha256         String?    @db.VarChar(64) 
+  consentVersion String
+  consentAt      DateTime   @default(now())
+  flags          Json
+  status         String     @default("PENDING")
+  rejectReason   String?
+  tokenId        String?
+  metadataCid    String?
+  createdAt      DateTime   @default(now())
+  
+  campaign       Campaign?  @relation(fields: [campaignId], references: [id])
+  creator        User       @relation(fields: [creatorWallet], references: [wallet])
+  payout         Payout?
 }
 
-model Purchase {
-  id              String   @id @default(uuid())
-  assetId         String
-  buyerAddress    String
-  amountUSDC      Float
-  txHash          String?
-  createdAt       DateTime @default(now())
+model Payout {
+  id        String   @id @default(cuid())
+  clipId    String   @unique
+  toWallet  String   @db.VarChar(42)
+  amount    BigInt
+  txHash    String   @db.VarChar(66)
+  createdAt DateTime @default(now())
+  
+  clip      Clip     @relation(fields: [clipId], references: [id])
+  creator   User     @relation(fields: [toWallet], references: [wallet])
 }

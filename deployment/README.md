@@ -11,7 +11,7 @@ The x402 backend keeps runs and access-link signing state in memory, so Phase 1 
 
 ## Configuration and secrets
 
-Use `x402-server/.env.example` and `web/.env.example` as schemas. Store `PRIVATE_KEY` and the other backend secrets only as Worker secrets (`wrangler secret put`). The web deployment receives `NEXT_PUBLIC_X402_BACKEND_URL` at build time, and the `/ops` secrets listed in `web/.dev.vars.example` as Worker secrets. Configure CORS and TLS at the deployment edge before public use.
+Use `x402-server/.env.example` and `.env.example` (repository root) as schemas. Store `PRIVATE_KEY` and the other backend secrets only as Worker secrets (`wrangler secret put`). The web deployment receives `NEXT_PUBLIC_X402_BACKEND_URL` at build time, and the `/ops` secrets listed in `.dev.vars.example` as Worker secrets. Configure CORS and TLS at the deployment edge before public use.
 
 ## Build commands
 
@@ -24,13 +24,16 @@ npm run build
 npm start
 ```
 
+The web app is the repository root (`web/` is a stale copy, do not use it). It uses Bun 1.4.5 (`packageManager` in `package.json`); Node 22 runs the Next.js build.
+
 ```bash
-cd web
-npm ci
-npx tsc --noEmit
-npm run lint
-npm run build
-npm start
+cd ..   # from x402-server/ back to the repository root
+bun install --frozen-lockfile
+bunx prisma generate
+bunx tsc --noEmit
+bun run lint
+bun run test
+bun run build
 ```
 
 ## Deploy to Cloudflare Workers
@@ -39,9 +42,17 @@ npm start
 cd x402-server
 npm run worker:deploy
 
-cd ../web
-npm run deploy
 ```
+
+The web app is deployed by hand from the repository root, with Cloudflare account `digipagame` (`wrangler.jsonc`), after `.env.production.local` is filled in from `.env.production.example`:
+
+```bash
+bun install --frozen-lockfile
+bunx prisma generate
+bun run deploy   # check-deploy-env, opennextjs-cloudflare build, opennextjs-cloudflare deploy
+```
+
+Always `--frozen-lockfile`: it installs exactly what `bun.lock` pins and the 7-day release-age gate was checked on. Never `bun update` or a plain `bun install` on the deploy machine.
 
 ## Release gate
 

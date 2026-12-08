@@ -1,0 +1,174 @@
+# Known-vulnerability scan of bun.lock with OSV (osv.dev). It catches advisories
+# that `bun audit` misses (Next.js ones, for example). Runs on every PR, on
+# main, and weekly, because new advisories appear against versions we already
+# ship. The binary is pinned by version and SHA-256 (no third-party action).
+name: osv
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * 1' # Mondays 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: osv-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OSV_SCANNER_VERSION: '2.7.1'
+  OSV_SCANNER_SHA256: 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8' # osv-scanner_linux_amd64
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install osv-scanner
+        run: |
+          curl -fsSL -o osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_SHA256}  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+
+      # Accepted advisories live here, not in a repo file a PR could edit (changing this workflow
+      # needs an owner OK). Each has a reason and an expiry date: after it, CI fails again and the
+      # entry is reviewed. Nothing high or critical with a same-major fix is listed.
+      - name: Accepted advisories
+        run: |
+          cat > "$RUNNER_TEMP/osv-scanner.toml" <<'TOML'
+          [[IgnoredVulns]]
+          id = "GHSA-82fw-gwwq-j7x9"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "@vitest/mocker: vitest 3.2.7, dev only; fix only in vitest 4 (major)."
+          [[IgnoredVulns]]
+          id = "GHSA-qxg6-89mg-rqv8"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "@vitest/mocker: vitest 3.2.7, dev only; fix only in vitest 4 (major)."
+          [[IgnoredVulns]]
+          id = "GHSA-378v-28hj-76wf"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "bn.js: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-333x-w4r6-6crp"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "fast-uri: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-w74x-v6f9-j3xg"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "fast-uri: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-wjr9-j795-jxcr"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "fast-uri: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-xhq7-xmqj-769h"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "fast-uri: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-3g3m-2fjr-6pw4"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "glob: glob 9/12 inside build tooling (dev); fix only in 13+ (major)."
+          [[IgnoredVulns]]
+          id = "GHSA-c6wh-w8c3-cv3g"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "glob: glob 9/12 inside build tooling (dev); fix only in 13+ (major)."
+          [[IgnoredVulns]]
+          id = "GHSA-3gg2-335m-rxc6"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "hono: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-46wx-v44x-9hh2"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "hono: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-4h7h-rv7c-7m2v"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "hono: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-4m76-xfj5-7975"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "hono: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-5r4p-p66f-jhc7"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "hono: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-h7mg-cq63-vhpq"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "hono: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-c859-jr93-m5j4"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "minimatch: minimatch 8/10 inside build tooling (dev); fix only in 11 (major)."
+          [[IgnoredVulns]]
+          id = "GHSA-g3hv-75wg-m249"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "minimatch: minimatch 8/10 inside build tooling (dev); fix only in 11 (major)."
+          [[IgnoredVulns]]
+          id = "GHSA-6pq8-jhm2-2vcw"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "qs: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-6jpm-p5cq-9q44"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "terser: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-5gmw-xhrv-c9v3"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "tinypool: vitest 3.2.7 (dev only, never shipped); fix only in tinypool 2 which needs vitest 4 (major). Runs only our own tests."
+          [[IgnoredVulns]]
+          id = "GHSA-85c8-ppgw-ccpr"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "tinypool: vitest 3.2.7 (dev only, never shipped); fix only in tinypool 2 which needs vitest 4 (major). Runs only our own tests."
+          [[IgnoredVulns]]
+          id = "GHSA-4qx8-w7c3-pj3p"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "toml: toml 4.2.0 via thirdweb 5.121.6 (browser SDK); fix only in toml 5 (major) and thirdweb pins ^4. The site never parses attacker-supplied TOML."
+          [[IgnoredVulns]]
+          id = "GHSA-9j65-hcg3-gc64"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "toml: toml 4.2.0 via thirdweb 5.121.6 (browser SDK); fix only in toml 5 (major) and thirdweb pins ^4. The site never parses attacker-supplied TOML."
+          [[IgnoredVulns]]
+          id = "GHSA-9qmh-m7c6-f92p"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "toml: toml 4.2.0 via thirdweb 5.121.6 (browser SDK); fix only in toml 5 (major) and thirdweb pins ^4. The site never parses attacker-supplied TOML."
+          [[IgnoredVulns]]
+          id = "GHSA-h895-cgqg-jf52"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "toml: toml 4.2.0 via thirdweb 5.121.6 (browser SDK); fix only in toml 5 (major) and thirdweb pins ^4. The site never parses attacker-supplied TOML."
+          [[IgnoredVulns]]
+          id = "GHSA-w5hq-g745-h8pq"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "uuid: uuid 8.3.2/9.0.1 inside wallet SDKs; fix only in 11.x (major). Advisory concerns v3/v5/v6 with a buf argument, which they do not use."
+          [[IgnoredVulns]]
+          id = "GHSA-5qjj-4xww-7phc"
+          ignoreUntil = 2027-01-15T00:00:00Z
+          reason = "valibot: Medium severity, fixable inside the major; not bumped here (this PR bumps high/critical only). Renovate proposes it in the weekly non-major group."
+          [[IgnoredVulns]]
+          id = "GHSA-mrhx-c7xc-m3w5"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "zod: zod 3.x is our direct dependency and pinned by thirdweb/x402/@hookform; fix only in zod 4 (major). Needs a code migration; tracked as follow-up."
+          [[IgnoredVulns]]
+          id = "GHSA-qr28-fpjm-wq7f"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "decode-uri-component 0.2.2 via query-string 7 (WalletConnect, thirdweb); the fix is 0.5.1, ESM-only, which query-string 7 cannot require() (0.x minor = breaking). Client-side DoS on malformed input."
+          [[IgnoredVulns]]
+          id = "GHSA-vcc3-ghjq-m6fr"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "decode-uri-component 0.2.2 via query-string 7 (WalletConnect, thirdweb); the fix is 0.5.1, ESM-only, which query-string 7 cannot require() (0.x minor = breaking). Client-side DoS on malformed input."
+          TOML
+          sed -i 's/^          //' "$RUNNER_TEMP/osv-scanner.toml"
+
+      - name: Scan bun.lock
+        run: |
+          find . -path ./.git -prune -o -name 'osv-scanner.toml' -print -exec rm -f {} +
+          ./osv-scanner scan source --config "$RUNNER_TEMP/osv-scanner.toml" --lockfile bun.lock

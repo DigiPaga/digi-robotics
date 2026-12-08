@@ -1,0 +1,9 @@
+# Supply-chain and CI surface: changes need an owner review.
+/.github/            @ottodevs @ozkite
+/bunfig.toml         @ottodevs @ozkite
+/package.json        @ottodevs @ozkite
+/bun.lock            @ottodevs @ozkite
+/renovate.json       @ottodevs @ozkite
+/scripts/check-release-age.ts @ottodevs @ozkite
+/x402-server/package.json @ottodevs @ozkite
+/x402-server/package-lock.json @ottodevs @ozkite
