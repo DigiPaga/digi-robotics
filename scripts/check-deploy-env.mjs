@@ -1,4 +1,4 @@
-// Runs before `npm run deploy`. Next.js inlines NEXT_PUBLIC_* into the browser bundle at build
+// Runs before `bun run deploy`. Next.js inlines NEXT_PUBLIC_* into the browser bundle at build
 // time, from .env.production.local (see .env.production.example). Without that file the build
 // still succeeds and the deployed /agent-demo calls http://localhost:3001 from every visitor's
 // browser, so stop here instead.

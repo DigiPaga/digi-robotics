@@ -1,18 +1,11 @@
-# Supply-chain checks for any PR that touches dependencies: the lockfile is
-# present and frozen, every version new in bun.lock is at least 7 days old,
-# and runtime dependencies carry no critical advisory.
+# Supply-chain checks: the lockfile is present and frozen, every version new in
+# bun.lock is at least 7 days old, and runtime dependencies carry no critical
+# advisory. It runs on every PR (no `paths:` filter) so it can be a required
+# check; the steps are skipped inside the job when no dependency file changed.
 name: deps
 
 on:
   pull_request:
-    paths:
-      - bun.lock
-      - '**/package.json'
-      - bunfig.toml
-      - .npmrc
-      - '**/.npmrc'
-      - scripts/check-release-age.ts
-      - .github/workflows/deps.yml
 
 permissions:
   contents: read
@@ -24,16 +17,31 @@ concurrency:
 jobs:
   supply-chain:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Did any dependency file change?
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git cat-file -e "${BASE_SHA}^{commit}"   # base must be present (fail closed)
+          if git diff --name-only "${BASE_SHA}" "${HEAD_SHA}" | grep -qE '^(bun\.lock|bunfig\.toml|\.npmrc|scripts/check-release-age\.ts|\.github/workflows/deps\.yml)$|(^|/)package\.json$|(^|/)\.npmrc$'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No dependency files changed: nothing to check."
+          fi
+      - if: steps.scope.outputs.changed == 'true'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.5' # keep equal to packageManager in package.json
-      - name: Lockfile present, no .npmrc
+      - if: steps.scope.outputs.changed == 'true'
+        name: Lockfile present, no .npmrc
         run: |
           test -f bun.lock
           if git ls-files -- '.npmrc' '**/.npmrc' | grep -q .; then echo "::error::.npmrc is not allowed: registries are set in bunfig.toml"; exit 1; fi
@@ -49,7 +57,8 @@ jobs:
             }'
       # bunfig's minimumReleaseAge only applies when Bun resolves; this checks
       # every version new in this PR's bun.lock against npm (age and integrity).
-      - name: New versions are at least 7 days old
+      - if: steps.scope.outputs.changed == 'true'
+        name: New versions are at least 7 days old
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -69,8 +78,11 @@ jobs:
           fi
           cp bun.lock "$RUNNER_TEMP/head.lock"
           cd "$RUNNER_TEMP" && bun "$checker" base.lock head.lock
-      - run: bun install --frozen-lockfile
-      - name: No critical advisories in runtime dependencies
+      - if: steps.scope.outputs.changed == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.scope.outputs.changed == 'true'
+        name: No critical advisories in runtime dependencies
         run: bun audit --prod --audit-level=critical
-      - name: Full advisory report (not blocking)
+      - if: steps.scope.outputs.changed == 'true'
+        name: Full advisory report (not blocking)
         run: bun audit --audit-level=high || true

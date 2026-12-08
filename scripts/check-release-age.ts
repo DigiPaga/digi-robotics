@@ -132,27 +132,32 @@ function registryVersions(packages: LockPackages, label: string): Map<string, Se
 
 type Release = { publishedAt: Date; integrity: string }
 
-async function release(name: string, version: string): Promise<Release> {
+type Packument = {
+  time?: Record<string, string>
+  versions?: Record<string, { dist?: { integrity?: string } }>
+}
+
+async function fetchPackument(name: string): Promise<Packument> {
   const url = `${REGISTRY}/${name.replace('/', '%2F')}`
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { headers: { accept: 'application/json' } })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const doc = (await res.json()) as {
-        time?: Record<string, string>
-        versions?: Record<string, { dist?: { integrity?: string } }>
-      }
-      const t = doc.time?.[version]
-      const date = t ? new Date(t) : null
-      if (!date || Number.isNaN(date.getTime())) throw new Error(`no valid publish time for ${name}@${version}`)
-      const integrity = doc.versions?.[version]?.dist?.integrity
-      if (!integrity) throw new Error(`no published integrity for ${name}@${version}`)
-      return { publishedAt: date, integrity }
+      return (await res.json()) as Packument
     } catch (err) {
       if (attempt >= 3) throw err
       await Bun.sleep(2000 * attempt)
     }
   }
+}
+
+function releaseOf(doc: Packument, name: string, version: string): Release {
+  const t = doc.time?.[version]
+  const date = t ? new Date(t) : null
+  if (!date || Number.isNaN(date.getTime())) throw new Error(`no valid publish time for ${name}@${version}`)
+  const integrity = doc.versions?.[version]?.dist?.integrity
+  if (!integrity) throw new Error(`no published integrity for ${name}@${version}`)
+  return { publishedAt: date, integrity }
 }
 
 const [basePath, headPath] = Bun.argv.slice(2)
@@ -179,10 +184,23 @@ console.log(`${added.length} new package version(s) in bun.lock`)
 
 const now = Date.now()
 const failures: string[] = [...problems]
-for (const id of added) {
+
+// Bounded concurrency: a bootstrap run (base has no bun.lock) or a lockfile
+// maintenance PR checks well over a thousand versions; one at a time is too slow.
+const CONCURRENCY = 8
+// Several versions of one package share one packument fetch.
+const packuments = new Map<string, Promise<Awaited<ReturnType<typeof fetchPackument>>>>()
+
+async function checkOne(id: string): Promise<void> {
   const [name, version] = splitId(id) as [string, string]
   try {
-    const rel = await release(name, version)
+    let p = packuments.get(name)
+    if (!p) {
+      p = fetchPackument(name)
+      packuments.set(name, p)
+    }
+    const doc = await p
+    const rel = releaseOf(doc, name, version)
     const days = (now - rel.publishedAt.getTime()) / 86_400_000
     if (days < MIN_AGE_DAYS) failures.push(`${id} is ${days.toFixed(1)} days old`)
     // The bytes Bun installs are pinned by the lockfile integrity: it must be
@@ -195,6 +213,14 @@ for (const id of added) {
     failures.push(`${id}: ${(err as Error).message}`)
   }
 }
+
+let next = 0
+await Promise.all(
+  Array.from({ length: Math.min(CONCURRENCY, added.length) }, async () => {
+    while (next < added.length) await checkOne(added[next++] as string)
+  }),
+)
+failures.sort()
 
 if (failures.length) {
   console.error(`::error::Versions younger than ${MIN_AGE_DAYS} days or unverifiable:`)

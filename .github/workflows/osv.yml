@@ -157,6 +157,14 @@ jobs:
           id = "GHSA-mrhx-c7xc-m3w5"
           ignoreUntil = 2027-03-01T00:00:00Z
           reason = "zod: zod 3.x is our direct dependency and pinned by thirdweb/x402/@hookform; fix only in zod 4 (major). Needs a code migration; tracked as follow-up."
+          [[IgnoredVulns]]
+          id = "GHSA-qr28-fpjm-wq7f"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "decode-uri-component 0.2.2 via query-string 7 (WalletConnect, thirdweb); the fix is 0.5.1, ESM-only, which query-string 7 cannot require() (0.x minor = breaking). Client-side DoS on malformed input."
+          [[IgnoredVulns]]
+          id = "GHSA-vcc3-ghjq-m6fr"
+          ignoreUntil = 2027-03-01T00:00:00Z
+          reason = "decode-uri-component 0.2.2 via query-string 7 (WalletConnect, thirdweb); the fix is 0.5.1, ESM-only, which query-string 7 cannot require() (0.x minor = breaking). Client-side DoS on malformed input."
           TOML
           sed -i 's/^          //' "$RUNNER_TEMP/osv-scanner.toml"
 
