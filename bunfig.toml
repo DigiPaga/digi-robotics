@@ -1,0 +1,33 @@
+# DigiPaga supply-chain baseline for Bun (reviewed 2026-12-07 against Bun 1.4.5).
+# Based on SwipePad's bunfig (2026-03), updated. Changing this file needs an
+# explicit OK from @ottodevs or @ozkite.
+
+# No crash reports; no automatic .env loading (Next/Vite load their own env files).
+telemetry = false
+env = false
+
+[install]
+# package.json holds exact versions only; `bun add` writes exact versions.
+exact = true
+# The lockfile is frozen where it matters: CI and deploy run
+# `bun install --frozen-lockfile`. Locally `bun add` must be able to update it.
+# Text lockfile, reviewable in diffs.
+saveTextLockfile = true
+# Only the public npm registry.
+registry = "https://registry.npmjs.org/"
+# Never install packages on the fly at runtime.
+auto = "disable"
+# New versions must be at least 7 days old before they can be resolved
+# (most malicious releases are caught and pulled within days). Seconds.
+minimumReleaseAge = 604800
+minimumReleaseAgeExcludes = []
+# Isolated linker (the workspace default since lockfile configVersion 1): a
+# package only sees the dependencies it declares.
+linker = "isolated"
+
+[install.lockfile]
+save = true
+
+[run]
+# Do not alias `node` to bun: Next.js and Vite builds run on Node.
+bun = false
