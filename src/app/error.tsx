@@ -12,7 +12,7 @@ import {
 // The public site had no error boundary at all, so any render error below the root
 // layout fell through to Next's unstyled default. Reuses the site's own Navbar/Footer and
 // heading primitives (error boundaries must be Client Components per Next.js). Scoped to
-// web/src/app/, so it never shadows web/src/app/ops/(console)/error.tsx.
+// src/app/, so it never shadows src/app/ops/(console)/error.tsx.
 export default function Error({
   error,
   reset,

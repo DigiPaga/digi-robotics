@@ -35,7 +35,6 @@ bunx tsc --noEmit
 bun run test
 NEXT_PUBLIC_X402_BACKEND_URL=https://x402.ci-build.invalid bunx opennextjs-cloudflare build
 ```
-`web/` is a stale copy of the app and is not checked by CI.
 
 ### Deploying
 Production is deployed by hand from the repository root (Cloudflare account `digipagame`): `bun install --frozen-lockfile`, `bunx prisma generate`, then `bun run deploy`. See `deployment/README.md`.
@@ -66,8 +65,6 @@ npm run test:e2e
 ## Generated Files
 Do not commit build output or generated files, for example:
 - `contracts/cache/` and `contracts/out/`
-- `web/next-env.d.ts`
-- `web/.next/`, `web/.open-next/`, and `web/.wrangler/`
 - `node_modules/` and `dist/`
 
 ## Secrets

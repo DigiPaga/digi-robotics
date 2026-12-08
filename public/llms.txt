@@ -42,7 +42,7 @@ cd contracts && forge build
 
 ## Documentation
 - README.md: Project overview
-- web/docs/ROBINHOOD_CHAIN_SETUP.md: Robinhood Chain integration
+- docs/ROBINHOOD_CHAIN_SETUP.md: Robinhood Chain integration
 - x402-server/docs/AGENT_DEMO_RUNBOOK.md: x402 agent demo guide
 
 ## Website

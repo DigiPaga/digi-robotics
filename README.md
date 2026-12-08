@@ -1,6 +1,6 @@
 # DigiRobotics: Agentic Commerce for Physical AI
 
-![DigiRobotics Autonomous Commerce](https://raw.githubusercontent.com/DigiPaga/digi-robotics/refs/heads/main/web/public/pitch-deck/slide-01-autonomous-commerce.jpg)
+![DigiRobotics Autonomous Commerce](https://raw.githubusercontent.com/DigiPaga/digi-robotics/refs/heads/main/public/pitch-deck/slide-01-autonomous-commerce.jpg)
 
 > **An AI-native egocentric capture marketplace powered by stablecoins and the x402 protocol.**  
 > Built for the **Arbitrum Open House Singapore Buildathon**.
@@ -340,7 +340,7 @@ The x402 contracts are deployed at the same addresses on Arbitrum Sepolia (`4216
 | MockUSDG (`mUSDG`, EIP-3009) | `0xBbB4155d20D739faABC3af41A3344FAEfD76dDD4` |
 | `X402Facilitator` | `0xB7D6F2aC244C8562CEd113AAf1a1A41C253FE816` |
 
-The human checkout still uses the first MockUSDG on Arbitrum Sepolia (`0x39271d08C111912B1F32465745f3123a878C83Bb`, a plain ERC-20 without EIP-3009) unless `NEXT_PUBLIC_MOCK_USDG_ADDRESS_ARBITRUM_SEPOLIA` or `NEXT_PUBLIC_MOCK_USDG_ADDRESS` is set at build time. See [`web/src/lib/stablecoinConfig.ts`](web/src/lib/stablecoinConfig.ts).
+The human checkout still uses the first MockUSDG on Arbitrum Sepolia (`0x39271d08C111912B1F32465745f3123a878C83Bb`, a plain ERC-20 without EIP-3009) unless `NEXT_PUBLIC_MOCK_USDG_ADDRESS_ARBITRUM_SEPOLIA` or `NEXT_PUBLIC_MOCK_USDG_ADDRESS` is set at build time. See [`src/lib/stablecoinConfig.ts`](src/lib/stablecoinConfig.ts).
 
 ### Legacy and Prototype Contracts
 
@@ -399,7 +399,7 @@ cp .env.example .env.local
 Configure the frontend API URL and other public environment variables in:
 
 ```text
-web/.env.local
+.env.local
 ```
 
 Never expose agent private keys through `NEXT_PUBLIC_*` variables.
@@ -469,7 +469,7 @@ For the complete funding, configuration, and verification procedure, see:
 
 ### Operator Console
 
-A private operator console is served at `/ops`. It requires Google sign-in and an email allowlist; the variables are documented in [`web/.env.example`](web/.env.example).
+A private operator console is served at `/ops`. It requires Google sign-in and an email allowlist; the variables are documented in [`.env.example`](.env.example).
 
 ---
 
@@ -522,7 +522,6 @@ digi-robotics/
 │   ├── script/
 │   └── test/
 ├── docs/                            # Project documentation
-├── web/                             # Next.js frontend
 │   ├── public/
 │   │   └── pitch-deck/
 │   └── src/

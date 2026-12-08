@@ -23,7 +23,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     css: false,
     include: ["src/**/*.test.{ts,tsx}"],
-    exclude: ["**/node_modules/**", "web/**", "x402-server/**", ".open-next/**"],
+    exclude: ["**/node_modules/**", "x402-server/**", ".open-next/**"],
     // Set globally (before any test module loads) so CheckoutFlow.tsx -> lib/thirdweb.ts's
     // module-scope createThirdwebClient() call does not throw for every test file by
     // default. The one test that documents main's real "unset clientId crashes" bug

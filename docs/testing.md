@@ -9,7 +9,7 @@
 | Backend unit/integration | Node test runner + `tsx` + Supertest | Catalog separation, scoring, policy, idempotency, redaction, unpaid HTTP 402 |
 | Frontend types/lint/build | TypeScript, ESLint, Next.js | `/agent-demo` client boundary, SSE UI, production bundle |
 | Backend end-to-end | `npm run test:e2e` on a local Anvil chain (needs Foundry) | Full mUSDG x402 flow: deploy, discover, pay, settle, unlock |
-| Frontend unit | Vitest | `web/src/**/*.test.{ts,tsx}` |
+| Frontend unit | Vitest | `src/**/*.test.{ts,tsx}` |
 | Contracts | Foundry | `contracts/test`, unit and fuzz tests |
 | Live settlement | Run API plus the block explorer of the configured network (Arbiscan for the live Arbitrum Sepolia deployment) | Real EIP-3009 authorization, facilitator settlement, balance delta, unlock |
 

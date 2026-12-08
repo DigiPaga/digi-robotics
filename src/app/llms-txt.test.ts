@@ -3,13 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Next.js and the OpenNext Worker serve web/public/* from the site root, so this file
+// Next.js and the OpenNext Worker serve public/* from the site root, so this file
 // is what https://digirobotics.xyz/llms.txt returns.
 const webDir = path.resolve(__dirname, "..", "..");
 const servedFile = path.join(webDir, "public", "llms.txt");
 
 describe("/llms.txt", () => {
-  it("is served from web/public", () => {
+  it("is served from public", () => {
     expect(existsSync(servedFile)).toBe(true);
     expect(readFileSync(servedFile, "utf8")).toMatch(/^# DigiRobotics/);
   });

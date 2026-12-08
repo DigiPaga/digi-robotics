@@ -37,7 +37,6 @@
     "vitest.config.ts",
     "vitest.setup.ts",
     "x402-server",
-    "web",
     ".open-next",
     ".wrangler",
     "contracts",

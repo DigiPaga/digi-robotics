@@ -24,7 +24,7 @@ npm run build
 npm start
 ```
 
-The web app is the repository root (`web/` is a stale copy, do not use it). It uses Bun 1.4.5 (`packageManager` in `package.json`); Node 22 runs the Next.js build.
+The web app is the repository root. It uses Bun 1.4.5 (`packageManager` in `package.json`); Node 22 runs the Next.js build.
 
 ```bash
 cd ..   # from x402-server/ back to the repository root
