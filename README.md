@@ -528,7 +528,7 @@ digi-robotics/
 │   ├── app/
 │   │   └── agent-demo/
 │   ├── components/
-    └── lib/
+│   └── lib/
 ├── x402-server/                     # Express backend and agent runtime
 │   ├── docs/
 │   │   └── AGENT_DEMO_RUNBOOK.md
