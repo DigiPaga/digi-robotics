@@ -56,6 +56,37 @@ jobs:
         run: |
           node scripts/check-deploy-env.mjs
           bunx opennextjs-cloudflare build
+      - name: Smoke test the built Worker
+        # A green build is not a working Worker: on 2026-12-09 Next 16.4 + OpenNext 1.20.7 built
+        # fine and then threw on the first request (Error 1101 on every route). Run the artifact in
+        # local workerd (no Cloudflare account, no secrets) and require real pages from the Next
+        # server: a 200 with the page title on / and /blog, and a 404 on an unknown path.
+        timeout-minutes: 5
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          ./node_modules/.bin/wrangler dev --port 8787 --ip 127.0.0.1 > wrangler-dev.log 2>&1 &
+          pid=$!
+          trap 'rc=$?; [ "$rc" = 0 ] || cat wrangler-dev.log; pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; exit $rc' EXIT
+          base=http://127.0.0.1:8787
+          for i in $(seq 1 20); do
+            curl -s --max-time 10 -o /dev/null "$base/" && break
+            sleep 2
+          done
+          status=0
+          check() {
+            local path=$1 want=$2 marker=$3 code
+            code=$(curl -s --max-time 30 -o page.html -w '%{http_code}' "$base$path" || true)
+            echo "$path -> $code (want $want)"
+            [ "$code" = "$want" ] || status=1
+            if [ -n "$marker" ] && ! grep -qF "$marker" page.html; then
+              echo "$path: missing marker '$marker'"; status=1
+            fi
+          }
+          check / 200 '<title>DigiRobotics'
+          check /blog 200 '<title>Articles'
+          check /smoke-test-no-such-page 404 ''
+          exit $status
 
   contracts:
     runs-on: ubuntu-latest
