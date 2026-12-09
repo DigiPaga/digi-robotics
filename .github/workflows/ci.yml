@@ -67,9 +67,9 @@ jobs:
         run: |
           ./node_modules/.bin/wrangler dev --port 8787 --ip 127.0.0.1 > wrangler-dev.log 2>&1 &
           pid=$!
-          trap 'pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; true' EXIT
+          trap 'rc=$?; [ "$rc" = 0 ] || cat wrangler-dev.log; pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; exit $rc' EXIT
           base=http://127.0.0.1:8787
-          for i in $(seq 1 60); do
+          for i in $(seq 1 20); do
             curl -s --max-time 10 -o /dev/null "$base/" && break
             sleep 2
           done
@@ -79,14 +79,13 @@ jobs:
             code=$(curl -s --max-time 30 -o page.html -w '%{http_code}' "$base$path" || true)
             echo "$path -> $code (want $want)"
             [ "$code" = "$want" ] || status=1
-            if [ -n "$marker" ] && ! grep -q "$marker" page.html; then
+            if [ -n "$marker" ] && ! grep -qF "$marker" page.html; then
               echo "$path: missing marker '$marker'"; status=1
             fi
           }
           check / 200 '<title>DigiRobotics'
           check /blog 200 '<title>Articles'
           check /smoke-test-no-such-page 404 ''
-          if [ "$status" != 0 ]; then cat wrangler-dev.log; fi
           exit $status
 
   contracts:
