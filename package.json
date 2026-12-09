@@ -28,7 +28,7 @@
     "@hookform/resolvers": "5.9.1",
     "@neondatabase/serverless": "1.2.0",
     "@next/env": "16.4.6",
-    "@opennextjs/cloudflare": "1.20.7",
+    "@opennextjs/cloudflare": "1.20.19",
     "@prisma/adapter-neon": "7.10.1",
     "@x402/core": "2.27.0",
     "@x402/evm": "2.27.0",
@@ -69,7 +69,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vitest": "3.2.7",
-    "wrangler": "4.145.0"
+    "wrangler": "4.169.1"
   },
   "packageManager": "bun@1.4.5",
   "trustedDependencies": [],
